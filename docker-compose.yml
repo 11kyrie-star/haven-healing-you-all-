@@ -1,0 +1,66 @@
+services:
+  # ---------- 数据库 ----------
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: 换掉
+      MYSQL_DATABASE: my-haven
+      MYSQL_USER: haven
+      MYSQL_PASSWORD: 换掉
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+      - --max-connections=100
+    volumes:
+      - mysql-data:/var/lib/mysql          # 数据持久化
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [haven-net]
+
+  # ---------- 后端 ----------
+  backend:
+    image: registry.cn-hangzhou.aliyuncs.com/你的命名空间/haven-backend:1.0.0
+    restart: unless-stopped
+    init: true                            # 正确处理信号，docker stop 不用等超时
+    env_file: ./backend.env               # 配置从这里注入
+    volumes:
+      - uploads:/app/uploads              # 用户上传的图片，容器删了也不丢
+    depends_on:
+      mysql:
+        condition: service_healthy        # 等 MySQL 真正可用再启动
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3007/default_avatar.jpeg',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    networks: [haven-net]
+
+  # ---------- 前端 ----------
+  nginx:
+    image: registry.cn-hangzhou.aliyuncs.com/你的命名空间/haven-frontend:1.0.0
+    restart: unless-stopped
+    ports:
+      - "80:80"                           # 只有它对公网暴露
+    depends_on:
+      - backend
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    networks: [haven-net]
+
+volumes:
+  mysql-data:
+  uploads:
+
+networks:
+  haven-net:

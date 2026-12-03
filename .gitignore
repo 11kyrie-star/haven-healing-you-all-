@@ -10,7 +10,7 @@ coverage/
 .env.local
 .env.*.local
 !.env.example
-
+*.env
 # 日志
 *.log
 npm-debug.log*
