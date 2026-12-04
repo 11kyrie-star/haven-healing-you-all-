@@ -1,7 +1,8 @@
-FROM node:22-slim AS build
+FROM node:22 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN  npm ci
+RUN HTTP_PROXY= HTTPS_PROXY= http_proxy= https_proxy= npm ci --no-audit --no-fund
+RUN node ./node_modules/cn-font-split/dist/cli.js i default
 COPY . .
 RUN npm run build-only
 
