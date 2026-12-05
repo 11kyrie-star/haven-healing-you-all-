@@ -4,10 +4,10 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: 换掉
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: my-haven
       MYSQL_USER: haven
-      MYSQL_PASSWORD: 换掉
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       TZ: Asia/Shanghai
     command:
       - --character-set-server=utf8mb4
@@ -31,6 +31,7 @@ services:
     restart: unless-stopped
     init: true                            # 正确处理信号，docker stop 不用等超时
     env_file: ./backend.env               # 配置从这里注入
+    environment:DB_PASSWORD: ${MYSQL_PASSWORD} 
     volumes:
       - uploads:/app/uploads              # 用户上传的图片，容器删了也不丢
     depends_on:
