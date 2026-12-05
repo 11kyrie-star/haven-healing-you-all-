@@ -1,7 +1,7 @@
 services:
   # ---------- 数据库 ----------
   mysql:
-    image: mysql:8.4
+    image: crpi-djj5xqv908tpr2zn.cn-shenzhen.personal.cr.aliyuncs.com/liuxioatao_haven/mysql:8.4
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -27,7 +27,7 @@ services:
 
   # ---------- 后端 ----------
   backend:
-    image: registry.cn-hangzhou.aliyuncs.com/liuxiaotao_haven/haven-backend:1.0.0
+    image: crpi-djj5xqv908tpr2zn.cn-shenzhen.personal.cr.aliyuncs.com/liuxioatao_haven/haven-backend:1.0.0
     restart: unless-stopped
     init: true                            # 正确处理信号，docker stop 不用等超时
     env_file: ./backend.env               # 配置从这里注入
@@ -49,7 +49,7 @@ services:
 
   # ---------- 前端 ----------
   nginx:
-    image: registry.cn-hangzhou.aliyuncs.com/liuxiaotao_haven/haven-frontend:1.0.0
+    image: crpi-djj5xqv908tpr2zn.cn-shenzhen.personal.cr.aliyuncs.com/liuxioatao_haven/haven-frontend:1.0.0
     restart: unless-stopped
     ports:
       - "80:80"                           # 只有它对公网暴露
