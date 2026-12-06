@@ -15,7 +15,7 @@
         </div>
         <div class="name-avatar">
             <div class="avatar">
-            <img :src=props.avatar alt="">
+            <img :src=props.avatar||avatarDefault alt="">
             </div>
             <div class="des">
             <div class="name">{{props.username }}</div>
@@ -84,6 +84,7 @@ import { usePostLike } from '@/composables/usePostLike.ts';
 import { useRouter } from 'vue-router';
 import { useWindowStore } from '@/stores/window.ts';
 import { useCommentLoad } from '@/composables/useCommentLoad.ts';
+import avatarDefault from '@/assets/avatar.webp'
 const props=defineProps<{
     id:number,
     user_id:number,
@@ -97,7 +98,6 @@ const props=defineProps<{
     comment_count:number,
     is_liked:number
 }>()
-
 const viewcount=ref(props.view_count)
 
 //点赞逻辑

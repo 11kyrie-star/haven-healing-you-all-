@@ -295,6 +295,29 @@ const triggerinput=()=>{
         showchange2.value=false
     }
 }
+//判断节点是否为图片九宫格
+const isImageGrid=(node:Node|null|undefined):boolean=>{
+    return !!node && node.nodeType===Node.ELEMENT_NODE && (node as Element).hasAttribute('data-image-grid')
+}
+//判断折叠光标是否正好贴着九宫格边缘
+const caretTouchesGrid=(range:Range,direction:'back'|'forward'):boolean=>{
+    let container:Node=range.startContainer
+    let offset=range.startOffset
+    if(container.nodeType===Node.TEXT_NODE){
+        const text=container.textContent||''
+        //光标所在文本节点内还有字符可删，说明不是贴着图片，正常放行
+        if(direction==='back' && offset>0){return false}
+        if(direction==='forward' && offset<text.length){return false}
+        const parent=container.parentNode
+        if(!parent){return false}
+        const index=Array.prototype.indexOf.call(parent.childNodes,container)
+        container=parent
+        offset=direction==='back'?index:index+1
+    }
+    const children=container.childNodes
+    const sibling=direction==='back'?children[offset-1]:children[offset]
+    return isImageGrid(sibling)
+}
 //按下某键的处理函数
 const onkeydown=(e:KeyboardEvent)=>{
     if(e.key!=='Delete' && e.key!=='Backspace'){return}
@@ -303,21 +326,24 @@ const onkeydown=(e:KeyboardEvent)=>{
         return
     }
     const range=sel.getRangeAt(0)
-    if(e.key==='Delete' || e.key==='Backspace'){
-        const node=range.endContainer
-        const offset=range.endOffset
-        if(node.nodeType===Node.TEXT_NODE && offset===node.textContent?.length){
-            const next=node.parentElement?.nextElementSibling
-            if(next?.getAttribute('data-image-grid')!==null){
-                e.preventDefault()
-                return
-            }
-        }
-        const node2=range.startContainer
-        const offset2=range.startOffset
-        if(node2.nodeType===Node.TEXT_NODE && node2.textContent?.charAt(offset2-1)==='/u200B'){
+    //有选区且包含九宫格时禁止删除，避免整块图片被删掉
+    if(!sel.isCollapsed){
+        if(range.cloneContents().querySelector('[data-image-grid]')){
             e.preventDefault()
-            return
+        }
+        return
+    }
+    //只有光标贴着图片边缘时才拦截删除键，其余情况正常删文字
+    if(caretTouchesGrid(range,e.key==='Backspace'?'back':'forward')){
+        e.preventDefault()
+        return
+    }
+    //标签后面的零宽空格不参与删除，避免把标签删成普通文字
+    if(e.key==='Backspace'){
+        const node=range.startContainer
+        const offset=range.startOffset
+        if(node.nodeType===Node.TEXT_NODE && (node.textContent||'').charAt(offset-1)==='\u200B'){
+            e.preventDefault()
         }
     }
 }
@@ -414,12 +440,13 @@ const buildgrid=()=>{
    if(!prev || (prev.nodeType===Node.TEXT_NODE && prev.textContent?.length===0)){
     const span=document.createElement('span')
     span.setAttribute('data-anchor','')
+    //锚点不可编辑，避免输入的文字被写进锚点、删图时被一起清掉
+    span.contentEditable='false'
     span.textContent='\u2008'
     grid.before(span)
-    range.setStart(span.firstChild!,0)
-   }else{
-    range.setStartAfter(grid)
    }
+   //光标统一放在图片后面，新输入的文字落在正常文本节点里
+   range.setStartAfter(grid)
    range.collapse(true)
    selection!.removeAllRanges()
    selection!.addRange(range)
