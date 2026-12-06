@@ -50,7 +50,7 @@ services:
 
   # ---------- 前端 ----------
   nginx:
-    image: crpi-djj5xqv908tpr2zn.cn-shenzhen.personal.cr.aliyuncs.com/liuxioatao_haven/haven-frontend:1.0.1
+    image: crpi-djj5xqv908tpr2zn.cn-shenzhen.personal.cr.aliyuncs.com/liuxioatao_haven/haven-frontend:1.0.2
     restart: unless-stopped
     ports:
       - "80:80"                           # 只有它对公网暴露
