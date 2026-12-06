@@ -48,8 +48,9 @@ loading.value=true
 try{
 const res=await gethotdata()
 if(res.status===0){
-hotlist.value=res.data.list
+hotlist.value=res.data?.list??[]
 }
+isEmpty.value=hotlist.value.length===0
 }catch{
 hasError.value=true
 }finally{
