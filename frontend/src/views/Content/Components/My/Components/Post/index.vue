@@ -65,6 +65,10 @@ watch(()=>feedpost.newpost,(P)=>{
 const deletepost=(index:number)=>{
     postlist.value.splice(index,1)
 }
+//列表增加或减少时同步空状态，避免删光帖子后仍停留在旧状态
+watch(()=>postlist.value.length,(len)=>{
+    empty.value=len===0
+})
 const reload=()=>{
     window.location.reload()
 }
