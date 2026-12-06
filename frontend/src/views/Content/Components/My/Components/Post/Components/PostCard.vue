@@ -29,7 +29,7 @@
         </div>
         <div class="name-avatar">
             <div class="avatar">
-            <img :src=props.avatar alt="">
+            <img :src=props.avatar||avatarDefault alt="">
             </div>
             <div class="des">
             <div class="name">{{props.username }}</div>
@@ -98,6 +98,7 @@ import CommentItem from '@/components/CommentItem.vue';
 import { ref,onBeforeUnmount } from 'vue';
 import { usePostLike } from '@/composables/usePostLike';
 import { useCommentLoad } from '@/composables/useCommentLoad';
+import avatarDefault from '@/assets/avatar.webp';
 const props=defineProps<{
     id:number,
     user_id:number,

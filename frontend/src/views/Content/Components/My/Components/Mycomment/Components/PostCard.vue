@@ -11,7 +11,7 @@
         <div class="post">
             <div class="namepic">
              <div class="avatar">
-                <img :src=props.item.avatar alt="">
+                <img :src=props.item.avatar||avatarDefault alt="">
              </div>
              <div class="name" style="cursor: default;">{{ props.item.username }}</div>
             </div>
@@ -198,6 +198,7 @@ import {formatPostTime} from '@/utils/time'
 import { useRouter } from 'vue-router';
 import { useWindowStore } from '@/stores/window';
 import { ref } from 'vue';
+import avatarDefault from '@/assets/avatar.webp';
 const windowstore=useWindowStore()
 const props=defineProps<{item:myconmentitem}>()
 const commenttime=ref(props.item.my_comment.create_at)
