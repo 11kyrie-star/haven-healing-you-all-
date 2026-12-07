@@ -1,7 +1,7 @@
 <template>
     <div class="comment-container" :class="{nested:(depth??0)>0}">
         <div class="avatar">
-            <img :src=comment.avatar alt="">
+            <img :src="comment.avatar || avatarDefault" alt="">
         </div>
         <div class="name">{{ comment.username }}</div>
         <div class="content">
@@ -44,6 +44,7 @@ import {ref,computed} from 'vue'
 import { formatPostTime } from '@/utils/time';
 import { ElMessage } from 'element-plus';
 import type { commentnode } from '@/types/post';
+import avatarDefault from '@/assets/avatar.webp';
 const props= defineProps<{comment:commentnode,depth?:number,activereplyid:number | null}>()
 const emit=defineEmits<{toggleReply:[commId:number],wantReply:[commId:number,reply:string],cancel:[],loadMoreReply:[commId:number]}>()
 const isliked=ref(props.comment.is_liked)
